@@ -8,4 +8,4 @@ Adapted from [RelayDesk](https://github.com/ZephyrusZorro/relaydesk/tree/a5baf3c
 
 ## Import status
 
-Core modules are being imported. The interface and launch instructions follow in the next stages.
+The application source is available. Tests and the full setup guide follow in the final stage.
