@@ -2,6 +2,10 @@
 
 **Maintained by [Mohammed Kashimji](https://github.com/mohammedkashimji1)**
 
-TicketHarbor routes IT support requests through n8n, local models and human review.
+Queue support tickets and route suggested replies for human review.
 
-Adapted from RelayDesk by the RelayDesk contributors (ZephyrusZorro).
+Adapted from [RelayDesk](https://github.com/ZephyrusZorro/relaydesk/tree/a5baf3c994feaa236be2acbd7457e2f66e6a7c86) by the RelayDesk contributors. See [source and changes](NOTICE.md).
+
+## Import status
+
+Core modules are being imported. The interface and launch instructions follow in the next stages.
