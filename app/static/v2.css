@@ -106,3 +106,8 @@ button.job-compact:hover{background:#f8faff}
 .job-events .trace-row:last-child{padding-bottom:0}
 
 @media(max-width:700px){.sidebar nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;overflow:visible}.nav-item{padding:11px 4px;font-size:11px;justify-content:center;min-width:0;gap:5px}.nav-item .nav-new{display:none}.nav-count{font-size:9px;min-width:16px;padding:1px 4px}.retrieval-input select{width:100%}.job-row{flex-wrap:wrap}.job-actions{width:100%;justify-content:flex-end}}
+
+.translate-panel { background:rgba(97,132,169,.09); padding:12px; border-radius:12px; margin-block:12px; }
+.translate-panel p { white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.5; }
+.translate-panel p:empty, .translate-panel [hidden] { display:none }
+.translate-panel .voice-row { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:6px }

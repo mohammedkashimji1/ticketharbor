@@ -388,6 +388,12 @@ function renderDetail() {
     "input",
     (ev) => (state.draft = ev.target.value),
   );
+  const draft = $("#response-draft");
+  if (draft) {
+    const slot = document.createElement("div");
+    draft.after(slot);
+    languageTools(slot, draft, false);
+  }
   $("#read-response")?.addEventListener("click", () => speak(state.draft));
   $("#copy-response")?.addEventListener("click", async () => {
     try {
@@ -753,6 +759,7 @@ if (!Recognition) {
       $("#report-text").value = ($("#report-text").value + " " + text)
         .trim()
         .slice(0, 4000);
+      $("#report-text").dispatchEvent(new Event("input", {bubbles: true}));
       $("#speech-status").textContent =
         "Transcript added. Review it before submitting.";
     };
@@ -780,3 +787,58 @@ state.jobs=[];
 icons();
 navigate(location.hash.slice(1) || "overview");
 refresh();
+
+function languageTools(slot, input, intake) {
+  slot.className = "translate-panel";
+  slot.innerHTML = `<div class="voice-row">
+    ${intake ? '' : '<select aria-label="Reply translation language"><option value="hi">Hindi</option><option value="kn">Kannada</option><option value="ar">Arabic</option><option value="es">Spanish</option><option value="fr">French</option><option value="en">English</option></select>'}
+    <button type="button" class="button secondary small">${intake ? 'Translate to English' : 'Translate reply'}</button>
+    </div><small>Uses the configured Ollama model. Remove private details and review the translation.</small>
+    <p dir="auto" role="status"></p>
+    <button type="button" class="button secondary small" hidden>${intake ? 'Use English draft' : 'Copy translation'}</button>`;
+  const [run, use] = slot.querySelectorAll("button");
+  const out = slot.querySelector("p");
+  const select = slot.querySelector("select");
+  let original = "", result = "", revision = 0;
+  const reset = () => { revision++; out.textContent = ""; use.hidden = true; result = ""; };
+  input.addEventListener("input", reset);
+  select?.addEventListener("change", reset);
+  if (intake) {
+    $("#request-dialog").addEventListener("close", reset);
+    $$("[data-example]").forEach(el => el.addEventListener("click", reset));
+    $("#request-form").addEventListener("submit", reset);
+  }
+  run.addEventListener("click", async () => {
+    reset();
+    original = input.value;
+    if (!original.trim()) { out.textContent = "Enter text first."; return; }
+    const seq = revision;
+    run.disabled = true;
+    out.textContent = "Translating…";
+    try {
+      const data = await post("/api/translate", {text: original, target: select?.value || "en"});
+      if (seq !== revision) return;
+      if (original !== input.value) { reset(); return; }
+      result = data.text;
+      out.textContent = result;
+      use.hidden = false;
+      if (intake && (result.length < 8 || result.length > 4000)) {
+        use.hidden = true;
+        out.textContent += "\nPlease adjust the source to fit the request length.";
+      }
+    } catch (err) { if (seq === revision) out.textContent = err.message; }
+    finally { run.disabled = false; }
+  });
+  use.addEventListener("click", async () => {
+    if (!result || input.value !== original) { reset(); return; }
+    if (intake) {
+      input.value = result;
+      input.dispatchEvent(new Event("input", {bubbles: true}));
+      input.focus();
+    } else {
+      try { await navigator.clipboard.writeText(result); toast("Translation copied."); }
+      catch { toast("Select the translated text to copy it.", true); }
+    }
+  });
+}
+languageTools($("#intake-translation"), $("#report-text"), true);

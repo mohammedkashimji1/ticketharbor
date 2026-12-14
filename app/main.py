@@ -15,7 +15,15 @@ from .operations import Operations
 from .transport import invoke_n8n
 from .schemas import Report, TicketIn, Approval, Resolution, KnowledgeIn, KnowledgeTrust, Query, Receipt
 from .store import Store, Conflict, Missing
-from .security import webhook_envelope
+from .security import webhook_envelope, sanitize_fields
+from .translation import translate, LANGUAGES
+from pydantic import BaseModel, Field
+
+
+class TranslationRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=6000)
+    target: str = Field(min_length=2, max_length=2)
+
 
 STATIC = Path(__file__).parent / "static"
 
@@ -86,6 +94,20 @@ def create_app(settings=None):
     @app.post("/api/integrations/check")
     async def check_integrations():
         return await operations.snapshot(force=True)
+
+    @app.post("/api/translate")
+    async def translate_text(body: TranslationRequest):
+        if body.target not in LANGUAGES or not body.text.strip():
+            raise HTTPException(422, "Choose a supported language and enter some text.")
+        clean = sanitize_fields({"text": body.text.strip()})
+        if clean.get("input_redacted"):
+            raise HTTPException(422, "Remove credentials before translating.")
+        try:
+            async with httpx.AsyncClient(timeout=45, trust_env=False) as client:
+                return {"text": await translate(client, cfg.ollama_url, cfg.ollama_model,
+                                               clean["text"], body.target)}
+        except (httpx.HTTPError, ValueError, TypeError, KeyError):
+            raise HTTPException(503, "Translation unavailable. Check Ollama and the model. Your text is unchanged.")
 
     @app.post("/api/jobs", status_code=202)
     def enqueue_report(body: Report):
