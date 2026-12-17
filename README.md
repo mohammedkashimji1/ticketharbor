@@ -1,5 +1,9 @@
 # TicketHarbor
 
+[**Open the live demo ↗**](https://mohammedkashimji1.github.io/projects/ticketharbor/) · [All project demos](https://mohammedkashimji1.github.io/projects/)
+
+Route a fictional support request, inspect the cited procedure and review a draft. The browser demo uses local rules. No ticket or email leaves the tab.
+
 **Maintained by [Mohammed Kashimji](https://github.com/mohammedkashimji1)**
 
 Queue support tickets and route suggested replies for human review.
